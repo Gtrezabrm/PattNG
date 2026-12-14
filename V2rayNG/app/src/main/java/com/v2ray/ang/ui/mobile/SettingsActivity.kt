@@ -148,7 +148,6 @@ fun SettingsScreen(
     var homeStyle by rememberMmkvString(AppConfig.PREF_HOME_STYLE, "classic")
     var dynamicColor by rememberMmkvBool(AppConfig.PREF_DYNAMIC_COLOR, false)
     val settingsContext = androidx.compose.ui.platform.LocalContext.current
-    val settingsConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
     var reduceMotion by rememberMmkvBool(AppConfig.PREF_REDUCE_MOTION, MotionPolicy.defaultReduced(settingsContext))
 
     var ipv6Enabled by rememberMmkvBool(AppConfig.PREF_IPV6_ENABLED, AppConfig.DEFAULT_IPV6_ENABLED)
