@@ -40,7 +40,9 @@ import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.root.RootManager
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
 import com.v2ray.ang.ui.mobile.compose.AppTopBar
+import com.v2ray.ang.ui.mobile.compose.CardStyle
 import com.v2ray.ang.ui.mobile.compose.CollapsiblePreferenceGroupHeader
+import com.v2ray.ang.ui.mobile.compose.MotionPolicy
 import com.v2ray.ang.ui.mobile.compose.NavigationBarsSpacer
 import com.v2ray.ang.ui.mobile.compose.SettingsEditItem
 import com.v2ray.ang.ui.mobile.compose.SettingsListItem
@@ -134,14 +136,20 @@ fun SettingsScreen(
     var speedEnabled by rememberMmkvBool(AppConfig.PREF_SPEED_ENABLED, false)
     var confirmRemove by rememberMmkvBool(AppConfig.PREF_CONFIRM_REMOVE, false)
     var doubleColumnDisplay by rememberMmkvBool(AppConfig.PREF_DOUBLE_COLUMN_DISPLAY, false)
-    var groupAllDisplay by rememberMmkvBool(AppConfig.PREF_GROUP_ALL_DISPLAY, false)
+    var groupAllDisplay by rememberMmkvBool(AppConfig.PREF_GROUP_ALL_DISPLAY, true)
     var language by remember {
         mutableStateOf(
             MmkvManager.decodeSettingsString(AppConfig.PREF_LANGUAGE, "auto") ?: "auto"
         )
     }
     var uiModeNight by rememberMmkvString(AppConfig.PREF_UI_MODE_NIGHT, "0")
-    var dynamicColor by rememberMmkvBool(AppConfig.PREF_DYNAMIC_COLOR, true)
+    var colorPalette by rememberMmkvString(AppConfig.PREF_COLOR_PALETTE, "0")
+    var cardStyle by rememberMmkvString(AppConfig.PREF_CARD_STYLE, CardStyle.Classic.key)
+    var homeStyle by rememberMmkvString(AppConfig.PREF_HOME_STYLE, "classic")
+    var dynamicColor by rememberMmkvBool(AppConfig.PREF_DYNAMIC_COLOR, false)
+    val settingsContext = androidx.compose.ui.platform.LocalContext.current
+    val settingsConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
+    var reduceMotion by rememberMmkvBool(AppConfig.PREF_REDUCE_MOTION, MotionPolicy.defaultReduced(settingsContext))
 
     var ipv6Enabled by rememberMmkvBool(AppConfig.PREF_IPV6_ENABLED, AppConfig.DEFAULT_IPV6_ENABLED)
     var preferIpv6 by rememberMmkvBool(AppConfig.PREF_PREFER_IPV6, false)
@@ -253,6 +261,12 @@ fun SettingsScreen(
                     }
                 )
                 SettingsSwitchItem(
+                    title = stringResource(R.string.title_pref_reduce_motion),
+                    summary = stringResource(R.string.summary_pref_reduce_motion),
+                    checked = reduceMotion,
+                    onCheckedChange = { reduceMotion = it }
+                )
+                SettingsSwitchItem(
                     title = stringResource(R.string.title_pref_dynamic_color),
                     summary = stringResource(R.string.summary_pref_dynamic_color),
                     checked = dynamicColor,
@@ -260,6 +274,48 @@ fun SettingsScreen(
                     onCheckedChange = {
                         dynamicColor = it
                         ThemeManager.setDynamicColorEnabled(it)
+                    }
+                )
+                SettingsListItem(
+                    title = stringResource(R.string.title_pref_color_palette),
+                    entries = listOf(
+                        stringResource(R.string.palette_default),
+                        stringResource(R.string.palette_mocha),
+                        stringResource(R.string.palette_canyon),
+                        stringResource(R.string.palette_wheat),
+                        stringResource(R.string.palette_cobalt),
+                    ),
+                    values = listOf("0", "1", "2", "3", "4"),
+                    selectedValue = colorPalette,
+                    onSelected = {
+                        colorPalette = it
+                        ThemeManager.setPalette(it)
+                    }
+                )
+                SettingsListItem(
+                    title = stringResource(R.string.title_pref_home_style),
+                    entries = listOf(
+                        stringResource(R.string.card_style_classic),
+                        stringResource(R.string.home_style_dashboard),
+                    ),
+                    values = listOf("classic", "dashboard"),
+                    selectedValue = homeStyle,
+                    onSelected = {
+                        homeStyle = it
+                        ThemeManager.setHomeStyle(it)
+                    }
+                )
+                SettingsListItem(
+                    title = stringResource(R.string.title_pref_card_style),
+                    entries = listOf(
+                        stringResource(R.string.card_style_classic),
+                        stringResource(R.string.card_style_glass),
+                    ),
+                    values = listOf(CardStyle.Classic.key, CardStyle.Glass.key),
+                    selectedValue = cardStyle,
+                    onSelected = {
+                        cardStyle = it
+                        ThemeManager.setCardStyle(CardStyle.of(it))
                     }
                 )
                 SettingsListItem(
