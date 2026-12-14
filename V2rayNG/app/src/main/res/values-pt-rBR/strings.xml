@@ -873,10 +873,10 @@
     <string name="home_status_unexpected">Conexão perdida</string>
     <string name="home_style_dashboard">Painel</string>
     <string name="palette_canyon">Canyon</string>
-    <string name="palette_cobalt">Cobalto</string>
+    <string name="palette_cobalt">Cobalt</string>
     <string name="palette_default">Padrão</string>
     <string name="palette_mocha">Mocha</string>
-    <string name="palette_wheat">Trigo</string>
+    <string name="palette_wheat">Wheat</string>
     <string name="summary_pref_reduce_motion">Menos animações, mais leves. Poupa bateria e ajuda celulares mais antigos.</string>
     <string name="title_pref_card_style">Estilo dos cartões</string>
     <string name="title_pref_color_palette">Paleta de cores</string>

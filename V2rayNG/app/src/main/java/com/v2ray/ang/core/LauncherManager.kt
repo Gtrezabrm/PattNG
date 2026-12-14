@@ -29,21 +29,40 @@ object LauncherManager {
     private const val START_AFTER_STOP_MILLIS = 1500L
     @Volatile private var lastStopAtMillis = 0L
     private val mainHandler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+    // Touched from the main thread and from the RESTART receiver's worker thread, so every access holds [startLock].
+    private val startLock = Any()
     private var pendingStart: Runnable? = null
 
-    /** Runs [start] now, or once [START_AFTER_STOP_MILLIS] have passed since the last stop; a newer start replaces a waiting one. */
-    private fun startAfterStop(start: () -> Unit) {
-        val wait = lastStopAtMillis + START_AFTER_STOP_MILLIS - android.os.SystemClock.elapsedRealtime()
-        pendingStart?.let { mainHandler.removeCallbacks(it) }
-        pendingStart = null
-        if (wait <= 0) {
-            // The RESTART receiver calls from a worker thread, where a toast in the failure path would itself throw.
-            if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) start() else mainHandler.post(start)
-            return
+    /**
+     * Runs [start] now, or once [START_AFTER_STOP_MILLIS] have passed since the last stop; a newer start replaces a
+     * waiting one. Returns what [start] returned when it ran right here, and true when it was handed to the main thread.
+     */
+    private fun startAfterStop(start: () -> Boolean): Boolean {
+        synchronized(startLock) {
+            val wait = lastStopAtMillis + START_AFTER_STOP_MILLIS - android.os.SystemClock.elapsedRealtime()
+            pendingStart?.let { mainHandler.removeCallbacks(it) }
+            pendingStart = null
+            if (wait > 0) {
+                val run = Runnable { synchronized(startLock) { pendingStart = null }; start() }
+                pendingStart = run
+                mainHandler.postDelayed(run, wait)
+                return true
+            }
         }
-        val run = Runnable { pendingStart = null; start() }
-        pendingStart = run
-        mainHandler.postDelayed(run, wait)
+        // The RESTART receiver calls from a worker thread, where a toast in the failure path would itself throw.
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return start()
+        mainHandler.post { start() }
+        return true
+    }
+
+    /** Starts the service, and tells the user and the log when it cannot. */
+    private fun startReportingFailure(context: Context): Boolean = try {
+        startContextService(context)
+        true
+    } catch (e: Exception) {
+        LogUtil.e(AppConfig.TAG, "LauncherManager: ${e.message}", e)
+        context.toast(e.message ?: e.javaClass.simpleName)
+        false
     }
 
     fun startServiceFromToggle(context: Context): Boolean {
@@ -51,15 +70,7 @@ object LauncherManager {
             context.toast(R.string.app_tile_first_use)
             return false
         }
-        startAfterStop {
-            try {
-                startContextService(context)
-            } catch (e: Exception) {
-                LogUtil.e(AppConfig.TAG, "LauncherManager: ${e.message}", e)
-                context.toast(e.message ?: e.javaClass.simpleName)
-            }
-        }
-        return true
+        return startAfterStop { startReportingFailure(context) }
     }
 
     fun startService(context: Context, guid: String? = null) {
@@ -69,22 +80,17 @@ object LauncherManager {
             MmkvManager.setSelectServer(guid)
         }
 
-        startAfterStop {
-            try {
-                startContextService(context)
-            } catch (e: Exception) {
-                LogUtil.e(AppConfig.TAG, "LauncherManager: ${e.message}", e)
-                context.toast(e.message ?: e.javaClass.simpleName)
-            }
-        }
+        startAfterStop { startReportingFailure(context) }
     }
 
     fun stopService(context: Context) {
         //context.toast(R.string.toast_services_stop)
         // A stop also ends a start that is still waiting behind the last stop.
-        pendingStart?.let { mainHandler.removeCallbacks(it) }
-        pendingStart = null
-        lastStopAtMillis = android.os.SystemClock.elapsedRealtime()
+        synchronized(startLock) {
+            pendingStart?.let { mainHandler.removeCallbacks(it) }
+            pendingStart = null
+            lastStopAtMillis = android.os.SystemClock.elapsedRealtime()
+        }
         MessageHelper.sendMsg2Service(context, AppConfig.MSG_STATE_STOP, "")
     }
 

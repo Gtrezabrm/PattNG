@@ -8,7 +8,7 @@ import com.v2ray.ang.R
  * Iran has its own picture, and a country without one here is shown by its emoji flag.
  */
 @DrawableRes
-internal fun flagDrawable(countryCode: String?): Int? = when (countryCode?.uppercase()) {
+private fun flagDrawable(countryCode: String?): Int? = when (countryCode?.uppercase()) {
     "AE" -> R.drawable.flag_ae
     "AL" -> R.drawable.flag_al
     "AM" -> R.drawable.flag_am
@@ -87,4 +87,11 @@ internal fun flagDrawable(countryCode: String?): Int? = when (countryCode?.upper
     "VN" -> R.drawable.flag_vn
     "ZA" -> R.drawable.flag_za
     else -> null
+}
+
+/** The picture of the flag of [countryCode], or null when the country has none and its emoji flag is shown instead. */
+@DrawableRes
+internal fun flagImage(countryCode: String?): Int? {
+    val code = normalizeCountryCode(countryCode) ?: return null
+    return if (code == "IR") R.drawable.ic_flag_iran_lion_sun else flagDrawable(code)
 }

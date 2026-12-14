@@ -215,6 +215,7 @@ private fun DashboardFlag(countryCode: String?, size: Dp, modifier: Modifier = M
     val shape = RoundedCornerShape(size * 0.3f)
     val code = normalizeCountryCode(countryCode)
     val emoji = countryFlagEmoji(countryCode)
+    val image = flagImage(code)
     val name = remember(code) {
         code?.let { runCatching { java.util.Locale.Builder().setRegion(it).build().displayCountry }.getOrNull() }.orEmpty()
     }
@@ -223,8 +224,8 @@ private fun DashboardFlag(countryCode: String?, size: Dp, modifier: Modifier = M
         contentAlignment = Alignment.Center,
     ) {
         when {
-            code == "IR" || flagDrawable(code) != null -> Image(
-                painter = painterResource(if (code == "IR") R.drawable.ic_flag_iran_lion_sun else flagDrawable(code)!!),
+            image != null -> Image(
+                painter = painterResource(image),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

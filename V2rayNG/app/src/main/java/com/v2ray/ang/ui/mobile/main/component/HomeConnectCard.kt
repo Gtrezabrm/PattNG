@@ -68,6 +68,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -556,6 +557,7 @@ internal fun HomeIpDetailTile(
     showFlag: Boolean = true,
 ) {
     val normalizedCountry = normalizeCountryCode(countryCode)
+    val flagPicture = flagImage(normalizedCountry)
     val flag = countryFlagEmoji(countryCode)
     val countryName = remember(normalizedCountry) {
         normalizedCountry?.let { runCatching { java.util.Locale.Builder().setRegion(it).build().displayCountry }.getOrNull() }.orEmpty()
@@ -576,10 +578,11 @@ internal fun HomeIpDetailTile(
             ) {
                 if (!showFlag) {
                     // The flag stands on the card; the figure alone.
-                } else if (normalizedCountry == "IR") {
+                } else if (flagPicture != null) {
                     Image(
-                        painter = painterResource(R.drawable.ic_flag_iran_lion_sun),
+                        painter = painterResource(flagPicture),
                         contentDescription = countryName,
+                        contentScale = ContentScale.Crop,
                         modifier = Modifier.size(width = 32.dp, height = 18.dp).clip(RoundedCornerShape(3.dp)),
                     )
                 } else if (flag.isNotEmpty()) {

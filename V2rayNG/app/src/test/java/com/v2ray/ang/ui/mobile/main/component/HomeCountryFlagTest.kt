@@ -1,6 +1,7 @@
 package com.v2ray.ang.ui.mobile.main.component
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
@@ -20,5 +21,18 @@ class HomeCountryFlagTest {
         assertEquals("", countryFlagEmoji("Germany"))
         assertEquals("", countryFlagEmoji("D3"))
         assertNull(normalizeCountryCode("Germany"))
+    }
+
+    @Test
+    fun iranHasItsOwnPictureAndCaseAndSpacesDoNotMatter() {
+        assertNotNull(flagImage("IR"))
+        assertEquals(flagImage("IR"), flagImage(" ir "))
+    }
+
+    @Test
+    fun aCountryWithoutAPictureOrWithoutACodeHasNoImage() {
+        assertNull(flagImage(null))
+        assertNull(flagImage("Germany"))
+        assertNull(flagImage("ZZ"))
     }
 }

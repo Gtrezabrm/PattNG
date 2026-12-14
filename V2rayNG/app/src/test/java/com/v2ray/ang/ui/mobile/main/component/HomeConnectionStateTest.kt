@@ -30,6 +30,18 @@ class HomeConnectionStateTest {
         RunningSignal.entries.forEach { assertFalse(HomeConnection.pendingStartAfter(false, it)) }
     }
 
+    @Test
+    fun aQuickStartStopStartStaysPendingUntilTheServiceAnswers() {
+        // Start asked -> a stale "stopped" from the previous run -> the second start is asked -> the service answers.
+        var pending = true
+        pending = HomeConnection.pendingStartAfter(pending, RunningSignal.STOPPED)
+        assertTrue(pending)
+        pending = HomeConnection.pendingStartAfter(pending, RunningSignal.NOT_RUNNING)
+        assertTrue(pending)
+        pending = HomeConnection.pendingStartAfter(pending, RunningSignal.RUNNING)
+        assertFalse(pending)
+    }
+
     // ---------- issueAfter ----------
 
     @Test

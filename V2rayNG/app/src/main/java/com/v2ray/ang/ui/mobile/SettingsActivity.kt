@@ -304,19 +304,22 @@ fun SettingsScreen(
                         ThemeManager.setHomeStyle(it)
                     }
                 )
-                SettingsListItem(
-                    title = stringResource(R.string.title_pref_card_style),
-                    entries = listOf(
-                        stringResource(R.string.card_style_classic),
-                        stringResource(R.string.card_style_glass),
-                    ),
-                    values = listOf(CardStyle.Classic.key, CardStyle.Glass.key),
-                    selectedValue = cardStyle,
-                    onSelected = {
-                        cardStyle = it
-                        ThemeManager.setCardStyle(CardStyle.of(it))
-                    }
-                )
+                // Only the classic home screen draws the Glass look, so the dashboard one does not offer it.
+                if (homeStyle == "classic") {
+                    SettingsListItem(
+                        title = stringResource(R.string.title_pref_card_style),
+                        entries = listOf(
+                            stringResource(R.string.card_style_classic),
+                            stringResource(R.string.card_style_glass),
+                        ),
+                        values = listOf(CardStyle.Classic.key, CardStyle.Glass.key),
+                        selectedValue = cardStyle,
+                        onSelected = {
+                            cardStyle = it
+                            ThemeManager.setCardStyle(CardStyle.of(it))
+                        }
+                    )
+                }
                 SettingsListItem(
                     title = stringResource(R.string.title_language),
                     entries = languageEntries,
