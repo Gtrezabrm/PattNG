@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.v2ray.ang.AngApplication
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
+import com.v2ray.ang.core.LauncherManager
 import com.v2ray.ang.handler.SpeedtestManager
 import com.v2ray.ang.dto.ConnectionTestResult
 import com.v2ray.ang.dto.GroupMapItem
@@ -213,14 +214,15 @@ class MainViewModel(
     internal suspend fun awaitInitialProfilePage() = initialPageReady.await()
 
     // ---------- Service events ----------
+    // Declared before init: init may start the lookup, and a later initializer would reset what it set.
+    private var realLocationJob: Job? = null
+    private var realLocationAtNanos = 0L
+
     init {
         collectServiceEvents()
         setupGroupTab()
         refreshRealLocation()
     }
-
-    private var realLocationJob: Job? = null
-    private var realLocationAtNanos = 0L
 
     /**
      * Where the user is seen from while no tunnel is up, for the map on the home screen. The answer is kept as a country
@@ -1206,7 +1208,8 @@ class MainViewModel(
         signal: RunningSignal = if (running) RunningSignal.RUNNING else RunningSignal.NOT_RUNNING,
     ) {
         if (!running || clearTestingText) testRequests.invalidateCurrent()
-        val userRequested = userRequestedChange
+        // A stop from the tile, the widget or a shortcut goes through LauncherManager, not through this screen.
+        val userRequested = userRequestedChange || (!running && LauncherManager.userStoppedRecently())
         val now = System.nanoTime()
         // The duration and the figures outlive this ViewModel: a screen that comes back finds them where they were.
         if (!running) {

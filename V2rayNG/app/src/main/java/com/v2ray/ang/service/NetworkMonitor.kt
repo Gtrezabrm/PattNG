@@ -75,9 +75,14 @@ class NetworkMonitor(
 
     private val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
-            val previous = synchronized(lock) { upstream.also { upstream = network; if (settled == null) settled = network } }
+            // Also after a full loss: onLost clears upstream, and the network that comes back is a new one for a core
+            // whose sockets still sit on the old one, so what decides is the settled network, not the previous one.
+            val moved = synchronized(lock) {
+                upstream = network
+                if (settled == null) { settled = network; false } else settled != network
+            }
             onUnderlyingNetworksChanged(arrayOf(network))
-            if (previous != null && previous != network) {
+            if (moved) {
                 scheduleHandover(network)
             }
         }

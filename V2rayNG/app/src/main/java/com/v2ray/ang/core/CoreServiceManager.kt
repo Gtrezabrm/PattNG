@@ -480,6 +480,8 @@ object CoreServiceManager {
         networkMonitor?.unregister()
         networkMonitor = null
         currentVpnInterface = null
+        // A stop with no screen open to clear it must not leave the last start behind for the next duration.
+        runCatching { MmkvManager.encodeSettings(AppConfig.PREF_HOME_CONNECTED_SINCE, "") }
         // First, so that nothing further down posts the notification again: the proxy-only and the
         // root service tear down in onDestroy, out of the foreground already, where a post outlives them.
         NotificationManager.cancelNotification()
