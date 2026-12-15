@@ -486,7 +486,8 @@ object CoreServiceManager {
         cancelAetherWarmUp()
         AetherCoreManager.stop()
 
-        if (isRunning()) {
+        // A stop that is still going down already covers this one; a second job would hide it from awaitPreviousStop.
+        if (isRunning() && stopLoopJob?.isActive != true) {
             stopLoopJob = CoroutineScope(Dispatchers.IO).launch {
                 try {
                     coreController.stopLoop()
