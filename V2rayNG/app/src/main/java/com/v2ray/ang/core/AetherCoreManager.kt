@@ -1072,7 +1072,7 @@ object AetherCoreManager {
         session = next
         stoppedForEchKey = false
         stoppedChainEnd = null
-        lifecycle.execute { guarded("open") { open(next, appContext, arguments, afterProbes, core.exit.key) } }
+        lifecycle.execute { guarded("open", next) { open(next, appContext, arguments, afterProbes, core.exit.key) } }
     }
 
     /**
@@ -1139,13 +1139,22 @@ object AetherCoreManager {
 
     /**
      * The core's lifecycle work runs on its own thread, where an exception nobody catches ends the whole daemon process, and
-     * Android then refuses to start the service for minutes ("process is bad"). Here it is logged and the work ends.
+     * Android then refuses to start the service for minutes ("process is bad"). Here it is logged and the work ends; when
+     * the work belonged to a [session], that session is ended as a core that exited, so that the service stops and the
+     * app shows the failure, instead of a tunnel that looks up with no core behind it.
      */
-    private inline fun guarded(what: String, block: () -> Unit) {
+    private inline fun guarded(what: String, session: Session? = null, block: () -> Unit) {
         try {
             block()
         } catch (e: Throwable) {
             LogUtil.e(AppConfig.TAG, "AetherCore: $what failed", e)
+            if (session == null) return
+            try {
+                session.process?.destroy()
+                if (release(session)) session.onExit()
+            } catch (e2: Throwable) {
+                LogUtil.e(AppConfig.TAG, "AetherCore: ending the session after $what failed failed too", e2)
+            }
         }
     }
 
@@ -1771,7 +1780,7 @@ object AetherCoreManager {
             return
         }
         target.process = process
-        thread(name = "aether-core-output", isDaemon = true) { guarded("watch") { watch(target, process) } }
+        thread(name = "aether-core-output", isDaemon = true) { guarded("watch", target) { watch(target, process) } }
     }
 
     private fun forward(process: Process, source: String, onOutput: (String) -> Unit, output: Channel<String>) {
