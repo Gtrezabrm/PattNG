@@ -45,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -318,6 +319,7 @@ private fun SlideToConnect(status: HomeCardStatus, onToggle: () -> Unit, modifie
             val density = LocalDensity.current
             val travel = with(density) { (maxWidth - knobSize - inset * 2).toPx() }.coerceAtLeast(1f)
             var x by remember { mutableFloatStateOf(0f) }
+            var returnJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
             // A new width can make the old position too far; it is held inside the track when it is drawn.
             val drawn = x.coerceAtMost(travel)
             androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides outerDirection) {
@@ -339,14 +341,14 @@ private fun SlideToConnect(status: HomeCardStatus, onToggle: () -> Unit, modifie
                     .background(knobColor, CircleShape)
                     .draggable(
                         orientation = Orientation.Horizontal,
-                        state = rememberDraggableState { delta -> x = (x + delta).coerceIn(0f, travel) },
+                        state = rememberDraggableState { delta -> returnJob?.cancel(); x = (x + delta).coerceIn(0f, travel) },
                         onDragStopped = {
                             val done = x >= travel * 0.7f
                             val from = x
                             if (reduceMotion) {
                                 x = 0f
                             } else {
-                                scope.launch { animate(from, 0f, animationSpec = spring()) { value, _ -> x = value } }
+                                returnJob = scope.launch { animate(from, 0f, animationSpec = spring()) { value, _ -> x = value } }
                             }
                             if (done) onToggle()
                         },

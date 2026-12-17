@@ -236,7 +236,7 @@ class MainViewModel(
         realLocationJob = viewModelScope.launch {
             kotlinx.coroutines.delay(1500)
             if (_uiState.value.isRunning || _uiState.value.pendingStart) return@launch
-            val code = withContext(Dispatchers.IO) {
+            val code = withContext(ioDispatcher) {
                 runCatching { SpeedtestManager.getDirectIPInfo()?.country }.getOrNull()
             }
             realLocationAtNanos = System.nanoTime()

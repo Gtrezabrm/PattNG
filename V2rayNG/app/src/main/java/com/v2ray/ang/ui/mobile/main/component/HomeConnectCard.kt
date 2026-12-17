@@ -560,7 +560,7 @@ internal fun HomeIpDetailTile(
     val flagPicture = flagImage(normalizedCountry)
     val flag = countryFlagEmoji(countryCode)
     val countryName = remember(normalizedCountry) {
-        normalizedCountry?.let { runCatching { java.util.Locale.Builder().setRegion(it).build().displayCountry }.getOrNull() }.orEmpty()
+        normalizedCountry?.let { runCatching { java.util.Locale.Builder().setRegion(it).build().displayCountry }.getOrNull() }?.takeIf { it.isNotBlank() }
     }
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -586,7 +586,7 @@ internal fun HomeIpDetailTile(
                         modifier = Modifier.size(width = 32.dp, height = 18.dp).clip(RoundedCornerShape(3.dp)),
                     )
                 } else if (flag.isNotEmpty()) {
-                    Text(text = flag, style = MaterialTheme.typography.titleMedium, modifier = Modifier.clearAndSetSemantics { contentDescription = countryName })
+                    Text(text = flag, style = MaterialTheme.typography.titleMedium, modifier = Modifier.clearAndSetSemantics { countryName?.let { contentDescription = it } })
                 }
                 Text(
                     text = ipAddress,
