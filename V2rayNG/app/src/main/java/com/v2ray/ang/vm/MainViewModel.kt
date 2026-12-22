@@ -302,6 +302,7 @@ class MainViewModel(
                     it.copy(
                         isTesting = testRequests.isTesting,
                         status = MainStatus.ConnectionTest(event.result),
+                        awaitingExitIp = event.result.delayMillis >= 0 && event.result.ipAddress == null,
                         connectionPingMillis = event.result.delayMillis.takeIf { millis -> millis >= 0 }
                             ?: it.connectionPingMillis,
                         connectionIpAddress = event.result.ipAddress?.takeIf { ip -> ip.isNotBlank() }
@@ -1171,7 +1172,7 @@ class MainViewModel(
     fun testCurrentServerRealPing() {
         if (!uiState.value.isRunning) return
         val requestId = testRequests.beginCurrent()
-        _uiState.update { it.copy(isTesting = true, status = MainStatus.Testing) }
+        _uiState.update { it.copy(isTesting = true, awaitingExitIp = false, status = MainStatus.Testing) }
         testCurrentServerRealPingService(requestId)
         // PattNG: a reply lost on its way (the service restarting, the receiver not yet registered) would leave
         // "Testing" for good; the request ends here when nothing has answered it, and a late reply is then refused.
@@ -1179,6 +1180,8 @@ class MainViewModel(
         currentTestTimeoutJob = viewModelScope.launch {
             kotlinx.coroutines.delay(CURRENT_TEST_TIMEOUT_MILLIS)
             if (testRequests.completeCurrent(requestId)) resetTestStatus()
+            // A lookup that failed sends no second reply.
+            _uiState.update { it.copy(awaitingExitIp = false) }
         }
     }
 
@@ -1241,6 +1244,7 @@ class MainViewModel(
                 connectionPingMillis = if (running) state.connectionPingMillis ?: restored?.pingMillis else null,
                 connectionIpAddress = if (running) state.connectionIpAddress ?: restored?.ipAddress else null,
                 connectionCountryCode = if (running) state.connectionCountryCode ?: restored?.countryCode else null,
+                awaitingExitIp = running && state.awaitingExitIp,
                 connectedSinceNanos = if (running) state.connectedSinceNanos ?: since else null,
             )
         }

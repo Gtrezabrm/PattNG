@@ -50,6 +50,9 @@ data class MainUiState(
     /** IP address returned by the latest successful test of the running connection. */
     val connectionIpAddress: String? = null,
 
+    /** The delay of a test came in and its IP lookup, which answers on its own, may still. */
+    val awaitingExitIp: Boolean = false,
+
     /** ISO 3166-1 alpha-2 code for the exit IP, when the IP lookup supplies one. */
     val connectionCountryCode: String? = null,
 

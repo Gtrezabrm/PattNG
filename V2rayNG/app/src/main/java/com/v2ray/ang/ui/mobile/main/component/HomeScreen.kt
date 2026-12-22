@@ -108,6 +108,7 @@ fun HomeScreen(
                 ipAddress = uiState.connectionIpAddress,
                 countryCode = uiState.connectionCountryCode,
                 testing = uiState.isTesting,
+                ipPending = uiState.isTesting || uiState.awaitingExitIp,
             )
         } else {
             null

@@ -196,7 +196,7 @@ private fun DashboardServerCard(model: HomeCardModel, onClick: () -> Unit, modif
                     HomeIpDetailTile(
                         label = stringResource(R.string.home_details_ip),
                         ipAddress = model.details.ipAddress?.takeIf { it.isNotBlank() }
-                            ?: if (model.details.testing) stringResource(R.string.connection_test_testing) else NO_FIGURE,
+                            ?: if (model.details.ipPending) stringResource(R.string.connection_test_testing) else NO_FIGURE,
                         countryCode = model.details.countryCode,
                         plain = true,
                         showFlag = false,

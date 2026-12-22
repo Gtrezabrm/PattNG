@@ -130,6 +130,8 @@ data class HomeCardDetails(
     val upload: String? = null,
     /** A test is under way; without one, a figure that is missing is not coming. */
     val testing: Boolean = false,
+    /** The exit IP may still arrive; it answers after the delay. */
+    val ipPending: Boolean = false,
 )
 
 @Immutable
@@ -541,7 +543,7 @@ private fun HomeCardDetailsBlock(
         }
         HomeIpDetailTile(
             label = stringResource(R.string.home_details_ip),
-            ipAddress = details.ipAddress?.takeIf { it.isNotBlank() } ?: missing,
+            ipAddress = details.ipAddress?.takeIf { it.isNotBlank() } ?: if (details.ipPending) measuring else NO_FIGURE,
             countryCode = details.countryCode,
         )
         OutlinedButton(onClick = onRefreshPingClick, modifier = Modifier.fillMaxWidth()) {
