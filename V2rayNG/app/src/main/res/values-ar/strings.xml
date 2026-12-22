@@ -898,4 +898,6 @@
     <string name="action_more">المزيد</string>
     <string name="action_clear">مسح</string>
     <string name="connection_connected_tv">متصل</string>
+    <string name="title_pref_home_real_location">إظهار موقعي على الخريطة</string>
+    <string name="summary_pref_home_real_location">يطلب بلدك من خدمة IP بدون VPN، فترى الخدمة عنوانك الحقيقي</string>
 </resources>

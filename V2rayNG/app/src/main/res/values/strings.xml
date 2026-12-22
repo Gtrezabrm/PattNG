@@ -900,4 +900,6 @@
     <string name="action_more">More</string>
     <string name="action_clear">Clear</string>
     <string name="connection_connected_tv">Connected</string>
+    <string name="title_pref_home_real_location">Show my location on the map</string>
+    <string name="summary_pref_home_real_location">Asks the IP service for your country without the VPN, so it sees your real address</string>
 </resources>

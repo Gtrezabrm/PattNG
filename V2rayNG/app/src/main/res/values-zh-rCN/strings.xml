@@ -888,4 +888,6 @@
     <string name="action_more">更多</string>
     <string name="action_clear">清除</string>
     <string name="connection_connected_tv">已连接</string>
+    <string name="title_pref_home_real_location">在地图上显示我的位置</string>
+    <string name="summary_pref_home_real_location">不经 VPN 向 IP 服务查询所在国家，该服务会看到您的真实地址</string>
 </resources>

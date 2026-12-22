@@ -28,11 +28,6 @@ object LauncherManager {
     // for some minutes nothing could start. A start waits until the stop has had this long to finish.
     private const val START_AFTER_STOP_MILLIS = 1500L
     @Volatile private var lastStopAtMillis = 0L
-    @Volatile private var lastUserStopAtMillis = 0L
-
-    /** Whether a stop was asked for through [stopService] within the last [withinMillis]: the user's, not a dropped connection. */
-    fun userStoppedRecently(withinMillis: Long = 10_000L): Boolean =
-        lastUserStopAtMillis != 0L && android.os.SystemClock.elapsedRealtime() - lastUserStopAtMillis <= withinMillis
     private val mainHandler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
     // Touched from the main thread and from the RESTART receiver's worker thread, so every access holds [startLock].
     private val startLock = Any()
@@ -104,7 +99,6 @@ object LauncherManager {
             pendingStart?.let { mainHandler.removeCallbacks(it) }
             pendingStart = null
             lastStopAtMillis = android.os.SystemClock.elapsedRealtime()
-            lastUserStopAtMillis = lastStopAtMillis
         }
         MessageHelper.sendMsg2Service(context, AppConfig.MSG_STATE_STOP, "")
     }

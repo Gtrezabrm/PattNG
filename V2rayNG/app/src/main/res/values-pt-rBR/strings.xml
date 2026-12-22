@@ -887,4 +887,6 @@
     <string name="action_back">Voltar</string>
     <string name="action_more">Mais</string>
     <string name="action_clear">Limpar</string>
+    <string name="title_pref_home_real_location">Mostrar minha localização no mapa</string>
+    <string name="summary_pref_home_real_location">Consulta seu país no serviço de IP sem a VPN, então o serviço vê seu endereço real</string>
 </resources>

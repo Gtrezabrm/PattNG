@@ -888,4 +888,6 @@
     <string name="action_more">Thêm</string>
     <string name="action_clear">Xoá</string>
     <string name="connection_connected_tv">Đã kết nối</string>
+    <string name="title_pref_home_real_location">Hiện vị trí của tôi trên bản đồ</string>
+    <string name="summary_pref_home_real_location">Hỏi quốc gia của bạn từ dịch vụ IP không qua VPN, nên dịch vụ thấy địa chỉ thật của bạn</string>
 </resources>

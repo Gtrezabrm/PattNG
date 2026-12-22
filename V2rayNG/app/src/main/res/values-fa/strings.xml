@@ -890,4 +890,6 @@
     <string name="action_more">بیشتر</string>
     <string name="action_clear">پاک کردن</string>
     <string name="connection_connected_tv">متصل است</string>
+    <string name="title_pref_home_real_location">نمایش مکان من روی نقشه</string>
+    <string name="summary_pref_home_real_location">کشور شما بدون VPN از سرویس IP پرسیده می‌شود، پس آن سرویس IP واقعی شما را می‌بیند</string>
 </resources>

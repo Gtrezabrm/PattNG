@@ -764,4 +764,6 @@
     <string name="action_more">نور</string>
     <string name="action_clear">پاکول</string>
     <string name="connection_connected_tv">وصل دی</string>
+    <string name="title_pref_home_real_location">په نقشه کې زما ځای ښکاره کړئ</string>
+    <string name="summary_pref_home_real_location">ستاسو هېواد له IP خدمت څخه بې له VPN پوښتي، نو هغه ستاسو اصلي پته ویني</string>
 </resources>

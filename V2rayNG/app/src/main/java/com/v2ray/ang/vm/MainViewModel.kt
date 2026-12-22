@@ -11,8 +11,8 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.v2ray.ang.AngApplication
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
-import com.v2ray.ang.core.LauncherManager
 import com.v2ray.ang.handler.SpeedtestManager
+import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.dto.ConnectionTestResult
 import com.v2ray.ang.dto.GroupMapItem
 import com.v2ray.ang.dto.LocateTarget
@@ -229,11 +229,16 @@ class MainViewModel(
      * code in memory only, never stored or logged, and asked at most once a minute. It waits a moment first so that a
      * tunnel that is going down is gone and the answer is not the exit's.
      */
-    private fun refreshRealLocation() {
+    fun refreshRealLocation() {
         val now = System.nanoTime()
         if (realLocationJob?.isActive == true) return
-        if (realLocationAtNanos != 0L && now - realLocationAtNanos < 60_000_000_000L && _uiState.value.realCountryCode != null) return
+        if (realLocationWanted() && realLocationAtNanos != 0L && now - realLocationAtNanos < 60_000_000_000L && _uiState.value.realCountryCode != null) return
         realLocationJob = viewModelScope.launch {
+            // Off unless the user turned it on: the lookup shows this device's own address to the IP service.
+            if (!realLocationWanted()) {
+                _uiState.update { it.copy(realCountryCode = null) }
+                return@launch
+            }
             kotlinx.coroutines.delay(1500)
             if (_uiState.value.isRunning || _uiState.value.pendingStart) return@launch
             val code = withContext(ioDispatcher) {
@@ -245,6 +250,12 @@ class MainViewModel(
             normalizeCountryCode(code)?.let { c -> _uiState.update { it.copy(realCountryCode = c) } }
         }
     }
+
+    /** The user turned the own-location marker on, and the look that has the map is in use. */
+    private fun realLocationWanted(): Boolean = runCatching {
+        MmkvManager.decodeSettingsBool(AppConfig.PREF_HOME_REAL_LOCATION, false) &&
+            MmkvManager.decodeSettingsString(AppConfig.PREF_HOME_STYLE) == "dashboard"
+    }.getOrDefault(false)
 
     private fun collectServiceEvents() {
         viewModelScope.launch {
@@ -281,7 +292,10 @@ class MainViewModel(
                 }
             }
 
-            MainServiceEvent.StateStopSuccess -> updateRunningState(false, signal = RunningSignal.STOPPED)
+            is MainServiceEvent.StateStopSuccess -> {
+                if (event.requested) userRequestedChange = true
+                updateRunningState(false, signal = RunningSignal.STOPPED)
+            }
             is MainServiceEvent.MeasureDelayResult -> {
                 if (!uiState.value.isRunning || !testRequests.answerCurrent(event.requestId)) return
                 _uiState.update {
@@ -1208,8 +1222,7 @@ class MainViewModel(
         signal: RunningSignal = if (running) RunningSignal.RUNNING else RunningSignal.NOT_RUNNING,
     ) {
         if (!running || clearTestingText) testRequests.invalidateCurrent()
-        // A stop from the tile, the widget or a shortcut goes through LauncherManager, not through this screen.
-        val userRequested = userRequestedChange || (!running && LauncherManager.userStoppedRecently())
+        val userRequested = userRequestedChange
         val now = System.nanoTime()
         // The duration and the figures outlive this ViewModel: a screen that comes back finds them where they were.
         if (!running) {
@@ -1231,7 +1244,7 @@ class MainViewModel(
                 connectedSinceNanos = if (running) state.connectedSinceNanos ?: since else null,
             )
         }
-        if (signal == RunningSignal.RUNNING || signal == RunningSignal.START_FAILED || signal == RunningSignal.STOPPED) {
+        if (HomeConnection.requestIsOver(signal, _uiState.value.pendingStart)) {
             userRequestedChange = false
             startTimeoutJob?.cancel()
             startTimeoutJob = null

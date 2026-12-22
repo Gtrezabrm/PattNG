@@ -146,6 +146,7 @@ fun SettingsScreen(
     var colorPalette by rememberMmkvString(AppConfig.PREF_COLOR_PALETTE, "0")
     var cardStyle by rememberMmkvString(AppConfig.PREF_CARD_STYLE, CardStyle.Classic.key)
     var homeStyle by rememberMmkvString(AppConfig.PREF_HOME_STYLE, "classic")
+    var realLocation by rememberMmkvBool(AppConfig.PREF_HOME_REAL_LOCATION, false)
     var dynamicColor by rememberMmkvBool(AppConfig.PREF_DYNAMIC_COLOR, false)
     val settingsContext = androidx.compose.ui.platform.LocalContext.current
     var reduceMotion by rememberMmkvBool(AppConfig.PREF_REDUCE_MOTION, MotionPolicy.defaultReduced(settingsContext))
@@ -304,6 +305,15 @@ fun SettingsScreen(
                         ThemeManager.setHomeStyle(it)
                     }
                 )
+                // Only the dashboard has the map.
+                if (homeStyle == "dashboard") {
+                    SettingsSwitchItem(
+                        title = stringResource(R.string.title_pref_home_real_location),
+                        summary = stringResource(R.string.summary_pref_home_real_location),
+                        checked = realLocation,
+                        onCheckedChange = { realLocation = it }
+                    )
+                }
                 // Only the classic home screen draws the Glass look, so the dashboard one does not offer it.
                 if (homeStyle == "classic") {
                     SettingsListItem(

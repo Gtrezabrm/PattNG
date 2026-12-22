@@ -107,6 +107,7 @@ fun HomeScreen(
                 duration = durationText,
                 ipAddress = uiState.connectionIpAddress,
                 countryCode = uiState.connectionCountryCode,
+                testing = uiState.isTesting,
             )
         } else {
             null

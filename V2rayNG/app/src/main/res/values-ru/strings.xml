@@ -894,4 +894,6 @@
     <string name="action_more">Ещё</string>
     <string name="action_clear">Очистить</string>
     <string name="connection_connected_tv">Соединено</string>
+    <string name="title_pref_home_real_location">Показывать моё местоположение на карте</string>
+    <string name="summary_pref_home_real_location">Узнаёт страну у IP-сервиса без VPN, поэтому сервис видит ваш настоящий адрес</string>
 </resources>

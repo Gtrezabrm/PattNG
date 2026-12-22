@@ -145,6 +145,7 @@ object CoreServiceManager {
     /** PattNG: [startCoreLoop], counted in [startsUnderWay] while it runs. */
     private fun startCoreLoopCounted(vpnInterface: ParcelFileDescriptor?): Boolean {
         awaitPreviousStop()
+        stopRequested = false
         if (isRunning()) {
             LogUtil.w(AppConfig.TAG, "StartCore-Manager: Core already running")
             return false
@@ -454,6 +455,16 @@ object CoreServiceManager {
         runCatching { MmkvManager.encodeSettings(AppConfig.PREF_HOME_CONNECTED_SINCE, System.currentTimeMillis().toString()) }
     }
 
+    /**
+     * Whether the stop or restart now under way was asked for, from any process: the app, the tile, the widget, a
+     * shortcut or the notification all reach this one. It goes out with the stop, so that the screen does not show a
+     * stop the user made elsewhere as a dropped connection.
+     */
+    @Volatile
+    private var stopRequested = false
+
+    private fun stopOrigin(): String = if (stopRequested) AppConfig.STOP_REQUESTED else ""
+
     @Volatile
     private var stopLoopJob: Job? = null
 
@@ -506,7 +517,7 @@ object CoreServiceManager {
             browserDialer = null
         }
 
-        MessageHelper.sendMsg2UI(service, AppConfig.MSG_STATE_STOP_SUCCESS, "")
+        MessageHelper.sendMsg2UI(service, AppConfig.MSG_STATE_STOP_SUCCESS, stopOrigin())
 
         try {
             service.unregisterReceiver(mMsgReceive)
@@ -658,7 +669,7 @@ object CoreServiceManager {
                 browserDialer?.stop()
                 browserDialer = null
                 // The reload may have announced a running or connecting service after the stop was reported.
-                MessageHelper.sendMsg2UI(service, AppConfig.MSG_STATE_STOP_SUCCESS, "")
+                MessageHelper.sendMsg2UI(service, AppConfig.MSG_STATE_STOP_SUCCESS, stopOrigin())
             }
         }
     }
@@ -903,11 +914,13 @@ object CoreServiceManager {
 
                 AppConfig.MSG_STATE_STOP -> {
                     LogUtil.i(AppConfig.TAG, "StartCore-Manager: Stop service")
+                    stopRequested = true
                     serviceControl.stopService()
                 }
 
                 AppConfig.MSG_STATE_RESTART -> {
                     LogUtil.i(AppConfig.TAG, "StartCore-Manager: Restart service")
+                    stopRequested = true
                     // The UI and daemon run in separate processes, so acknowledge the active
                     // daemon before stopping it instead of relying on possibly stale UI state.
                     if (isOrderedBroadcast) resultCode = Activity.RESULT_OK

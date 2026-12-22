@@ -890,4 +890,6 @@
     <string name="action_more">আরও</string>
     <string name="action_clear">সাফ করুন</string>
     <string name="connection_connected_tv">সংযুক্ত</string>
+    <string name="title_pref_home_real_location">মানচিত্রে আমার অবস্থান দেখান</string>
+    <string name="summary_pref_home_real_location">VPN ছাড়া IP পরিষেবা থেকে আপনার দেশ জানতে চায়, তাই পরিষেবাটি আপনার আসল ঠিকানা দেখে</string>
 </resources>

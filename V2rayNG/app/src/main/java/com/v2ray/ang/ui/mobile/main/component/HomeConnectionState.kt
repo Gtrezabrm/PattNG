@@ -36,6 +36,13 @@ internal object HomeConnection {
     }
 
     /**
+     * Whether what the user asked for has run its course after [signal]. The stop of a restart has not: the start is
+     * still awaited ([stillPending]), and its time limit must keep running.
+     */
+    fun requestIsOver(signal: RunningSignal, stillPending: Boolean): Boolean =
+        signal != RunningSignal.NOT_RUNNING && !stillPending
+
+    /**
      * The issue to show after [signal], given that the service [wasRunning] and whether the user asked for the change,
      * [userRequested]: a start that failed is an error; a stop nobody asked for is a dropped connection; any other
      * signal leaves what was shown, so a repeated one does not clear it. Running again clears it.

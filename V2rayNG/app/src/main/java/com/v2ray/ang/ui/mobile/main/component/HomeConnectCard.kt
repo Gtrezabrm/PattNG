@@ -100,6 +100,9 @@ import com.v2ray.ang.ui.mobile.compose.LocalCardStyle
 import com.v2ray.ang.ui.mobile.compose.LocalReduceMotion
 import com.v2ray.ang.ui.mobile.compose.glassRim
 
+/** Shown for a figure that a finished or failed test did not give. */
+internal const val NO_FIGURE = "—"
+
 /** What the home card shows; [HomeConnection.cardStatus] maps the state of the main screen to it. */
 enum class HomeCardStatus {
     /** No server is selected. */
@@ -125,6 +128,8 @@ data class HomeCardDetails(
     val countryCode: String? = null,
     val download: String? = null,
     val upload: String? = null,
+    /** A test is under way; without one, a figure that is missing is not coming. */
+    val testing: Boolean = false,
 )
 
 @Immutable
@@ -515,7 +520,8 @@ private fun HomeCardDetailsBlock(
     modifier: Modifier = Modifier,
 ) {
     val measuring = stringResource(R.string.connection_test_testing)
-    val pingText = details.pingMillis?.let { stringResource(R.string.server_test_delay_value, it) } ?: measuring
+    val missing = if (details.testing) measuring else NO_FIGURE
+    val pingText = details.pingMillis?.let { stringResource(R.string.server_test_delay_value, it) } ?: missing
     val tiles = buildList {
         add(stringResource(R.string.home_details_ping) to pingText)
         add(stringResource(R.string.home_details_duration) to details.duration())
@@ -535,7 +541,7 @@ private fun HomeCardDetailsBlock(
         }
         HomeIpDetailTile(
             label = stringResource(R.string.home_details_ip),
-            ipAddress = details.ipAddress?.takeIf { it.isNotBlank() } ?: measuring,
+            ipAddress = details.ipAddress?.takeIf { it.isNotBlank() } ?: missing,
             countryCode = details.countryCode,
         )
         OutlinedButton(onClick = onRefreshPingClick, modifier = Modifier.fillMaxWidth()) {

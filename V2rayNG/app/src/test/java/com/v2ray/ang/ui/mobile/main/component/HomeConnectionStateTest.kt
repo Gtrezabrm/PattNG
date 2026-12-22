@@ -184,4 +184,12 @@ class HomeConnectionStateTest {
     fun aNegativeSpanCountsAsZero() {
         assertEquals("0:00", HomeConnection.formatDuration(-5))
     }
+
+    @Test
+    fun theStopOfARestartDoesNotEndTheRequest() {
+        assertFalse(HomeConnection.requestIsOver(RunningSignal.STOPPED, stillPending = true))
+        assertTrue(HomeConnection.requestIsOver(RunningSignal.STOPPED, stillPending = false))
+        assertTrue(HomeConnection.requestIsOver(RunningSignal.START_FAILED, stillPending = false))
+        assertFalse(HomeConnection.requestIsOver(RunningSignal.NOT_RUNNING, stillPending = false))
+    }
 }

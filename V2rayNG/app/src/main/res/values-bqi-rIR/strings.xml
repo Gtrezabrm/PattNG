@@ -890,4 +890,6 @@
     <string name="action_more">قلوه</string>
     <string name="action_clear">روفتن</string>
     <string name="connection_connected_tv">منپیز هڌ</string>
+    <string name="title_pref_home_real_location">نشووݩ دؽن جاگه مو ری نقشه</string>
+    <string name="summary_pref_home_real_location">بؽ VPN ز خدمت IP کشور ایسانه پورسه، سی هو نشۊوی راسکی ایسانه بینه</string>
 </resources>

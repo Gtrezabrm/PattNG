@@ -195,7 +195,8 @@ private fun DashboardServerCard(model: HomeCardModel, onClick: () -> Unit, modif
                 if (rememberSettledConnected(model.status) && model.details != null) {
                     HomeIpDetailTile(
                         label = stringResource(R.string.home_details_ip),
-                        ipAddress = model.details.ipAddress?.takeIf { it.isNotBlank() } ?: stringResource(R.string.connection_test_testing),
+                        ipAddress = model.details.ipAddress?.takeIf { it.isNotBlank() }
+                            ?: if (model.details.testing) stringResource(R.string.connection_test_testing) else NO_FIGURE,
                         countryCode = model.details.countryCode,
                         plain = true,
                         showFlag = false,
@@ -250,7 +251,7 @@ private fun DashboardFlag(countryCode: String?, size: Dp, modifier: Modifier = M
 @Composable
 private fun DashboardPingRow(details: HomeCardDetails, onRefreshPingClick: () -> Unit, modifier: Modifier = Modifier) {
     val measuring = stringResource(R.string.connection_test_testing)
-    val ping = details.pingMillis?.let { stringResource(R.string.server_test_delay_value, it) } ?: measuring
+    val ping = details.pingMillis?.let { stringResource(R.string.server_test_delay_value, it) } ?: if (details.testing) measuring else NO_FIGURE
     val label = stringResource(R.string.home_details_ping)
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Surface(

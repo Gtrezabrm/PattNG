@@ -59,6 +59,9 @@ object AppConfig {
     const val PREF_CARD_STYLE = "pref_card_style"
     const val PREF_HOME_STYLE = "pref_home_style"
     const val PREF_DYNAMIC_COLOR = "pref_dynamic_color"
+    const val PREF_HOME_REAL_LOCATION = "pref_home_real_location"
+    /** Content of [MSG_STATE_STOP_SUCCESS] when the stop was asked for. */
+    const val STOP_REQUESTED = "requested"
     const val PREF_HOME_CONNECTED_SINCE = "pref_home_connected_since"
     const val PREF_IPV6_ENABLED = "pref_ipv6_enabled"
     const val PREF_PREFER_IPV6 = "pref_prefer_ipv6"

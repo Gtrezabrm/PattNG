@@ -130,6 +130,8 @@ open class MainActivity : HelperBaseComponentActivity() {
         mainViewModel.onAction(MainAction.RefreshServiceState)
         // A profile may have been renamed in its editor while this screen was away.
         mainViewModel.refreshSelectedServerName()
+        // The own-location marker may have been turned on or off in the settings.
+        mainViewModel.refreshRealLocation()
     }
 
     override fun onNewIntent(intent: Intent) {

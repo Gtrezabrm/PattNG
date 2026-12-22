@@ -892,4 +892,6 @@
     <string name="action_more">Daha çox</string>
     <string name="action_clear">Təmizlə</string>
     <string name="connection_connected_tv">Qoşuldu</string>
+    <string name="title_pref_home_real_location">Yerimi xəritədə göstər</string>
+    <string name="summary_pref_home_real_location">Ölkənizi VPN olmadan IP xidmətindən soruşur, xidmət həqiqi ünvanınızı görür</string>
 </resources>
