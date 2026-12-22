@@ -286,7 +286,9 @@ jobs:
       if: steps.release-build.outcome == 'success'
       uses: actions/upload-artifact@v7
       with:
-        name: PattNG-release-test-apk
+        # A plain APK, not a zip: unzipping GitHub's artifact zip on the phone has failed with "Data error".
+        # Takes exactly one file, and the artifact gets the file's name.
+        archive: false
         path: ${{ github.workspace }}/release-apks/*.apk
         if-no-files-found: error
 
